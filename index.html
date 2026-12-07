@@ -23153,17 +23153,15 @@ function sgRenderPagosDetalle() {
   el.innerHTML = out;
 }
 
-// Sistemas Globales — acceso directo sin login + auto-sync
+// Auto-sync solo si ya hay sesión activa
 document.addEventListener('DOMContentLoaded', function() {
-  // Ocultar login
-  var ls = document.getElementById('login-screen');
-  if (ls) ls.style.display = 'none';
-  // Auto-sincronizar al cargar
-  setTimeout(function() {
-    if (typeof alzakCargarDatosSheets === 'function') {
-      alzakCargarDatosSheets();
-    }
-  }, 800);
+  if (usuarioActual) {
+    setTimeout(function() {
+      if (typeof alzakCargarDatosSheets === 'function') {
+        alzakCargarDatosSheets();
+      }
+    }, 800);
+  }
 });
 </script>
 </body>
