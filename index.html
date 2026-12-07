@@ -461,7 +461,7 @@ tbody tr:hover td{background:var(--cyan-light);}
 <body class="saldos-ocultos">
 
 
-<div id="login-screen" style="display:none;">
+<div id="login-screen" style="display:flex;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:99999;align-items:center;justify-content:center;">
 <div style="background:#fff;border-radius:16px;padding:40px 44px;width:400px;max-width:94vw;box-shadow:0 32px 80px rgba(0,0,0,.5);text-align:center;">
   <div style="font-size:15px;font-weight:700;color:#54504F;margin-bottom:4px;">SG</div>
   <div style="font-size:13px;font-weight:700;color:#333;margin-bottom:4px;">Tablero Contable</div>
@@ -15052,6 +15052,13 @@ function verificarSesion() {
 
       var d = JSON.parse(s);
 
+      // Sesión Google: tiene email y está en GOOGLE_ROLES
+      if (d.email && typeof GOOGLE_ROLES !== 'undefined' && GOOGLE_ROLES[d.email]) {
+        usuarioActual = d;
+        return true;
+      }
+
+      // Sesión usuario/contraseña
       for (var i = 0; i < USUARIOS.length; i++) {
 
         if (USUARIOS[i].user === d.user) { usuarioActual = USUARIOS[i]; return true; }
