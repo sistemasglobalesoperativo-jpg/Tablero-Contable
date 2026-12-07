@@ -9823,23 +9823,25 @@ function renderCarteraHome() {
     function sgEsEspecial(f){
       var tipo=(f.tipo||'').toUpperCase().trim();
       var cli=(f.cliente||'').toUpperCase();
-      // Grupo especial: CANJE, PHARMASER (tipo o cliente), CAMILO CONTRERAS (tipo o cliente)
+      // Grupo especial: CANJE, PHARMASER, CAMILO, VENTA ACTIVOS, SOCIO PANTALLA
       return tipo.indexOf('CANJE')>=0||
              tipo.indexOf('PHARMASER')>=0||
              tipo.indexOf('CAMILO')>=0||
+             tipo.indexOf('VENTA ACTIVO')>=0||
+             tipo.indexOf('VENTA DE ACTIVO')>=0||
+             tipo.indexOf('SOCIO PANTALLA')>=0||
+             tipo.indexOf('PANTALLA')>=0||
              cli.indexOf('CAMILO CONTRERAS')>=0||
              cli.indexOf('PHARMASER')>=0;
     }
     function sgEsOperacional(f){
       var tipo=(f.tipo||'').toUpperCase().trim();
-      // Grupo operacional: Publicidad (incluyendo política pagada), GPS, Cámaras, Socio Pantalla
+      // Grupo operacional: Publicidad (incluyendo política pagada), GPS, Cámaras
       return tipo==='PUBLICIDAD'||
              tipo==='GPS'||
              tipo==='CAMARAS'||tipo==='CAMARA'||tipo==='CÁMARA'||
              tipo.indexOf('PUBLICIDAD POLITICA')>=0||
-             tipo.indexOf('POLITICA PAG')>=0||
-             tipo.indexOf('SOCIO PANTALLA')>=0||
-             tipo.indexOf('PANTALLA')>=0;
+             tipo.indexOf('POLITICA PAG')>=0;
     }
 
     // Extraer mes/año de una factura — acepta MAYÚSCULA, minúscula, con o sin año
@@ -10474,24 +10476,25 @@ function renderResumenTablero() {
   function sgGrupoFact(f) {
     var tipo   = (f.tipo||f['tipo']||'').toString().toUpperCase().trim();
     var cliente= (f.cliente||'').toUpperCase();
-    // Grupo especial: CANJE, PHARMASER (tipo o cliente), CAMILO CONTRERAS (tipo o cliente)
+    // Grupo especial: CANJE, PHARMASER, CAMILO, VENTA ACTIVOS, SOCIO PANTALLA
     if (tipo.indexOf('CANJE') >= 0 ||
         tipo.indexOf('PHARMASER') >= 0 ||
         tipo.indexOf('CAMILO') >= 0 ||
+        tipo.indexOf('VENTA ACTIVO') >= 0 ||
+        tipo.indexOf('VENTA DE ACTIVO') >= 0 ||
+        tipo.indexOf('SOCIO PANTALLA') >= 0 ||
+        tipo.indexOf('PANTALLA') >= 0 ||
         cliente.indexOf('CAMILO CONTRERAS') >= 0 ||
         cliente.indexOf('PHARMASER') >= 0)
       return 'especial';
-    // Grupo operacional: Publicidad (incluye política pagada), GPS, Cámaras, Socio Pantalla
+    // Grupo operacional: Publicidad (incluye política pagada), GPS, Cámaras
     if (tipo === 'PUBLICIDAD' ||
         tipo === 'GPS' ||
         tipo === 'CAMARAS' || tipo === 'CAMARA' || tipo === 'CÁMARA' ||
         tipo.indexOf('PUBLICIDAD POLITICA') >= 0 ||
-        tipo.indexOf('POLITICA PAG') >= 0 ||
-        tipo.indexOf('SOCIO PANTALLA') >= 0 ||
-        tipo.indexOf('PANTALLA') >= 0)
+        tipo.indexOf('POLITICA PAG') >= 0)
       return 'operacional';
     // Si no cae en ningún grupo definido → operacional por defecto
-    // (evita que facturas reales queden excluidas del total)
     return 'otro';
   }
 
