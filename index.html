@@ -520,7 +520,7 @@ tbody tr:hover td{background:var(--cyan-light);}
 
 
 
-<div id="content">
+<div id="content" style="display:none;">
 
 <div id="main-header" style="background:#54504F;width:100%;display:flex;align-items:center;justify-content:space-between;padding:0 32px;height:72px;position:relative;box-sizing:border-box;">
 
@@ -17860,7 +17860,8 @@ function _doRenderInline(elKpi, elTabla, elSaldo) {
 // Intercept tablero's ir() to also hide pg-conc/pg-balance and update tabs
 document.addEventListener('DOMContentLoaded', function() {
   var nav = document.getElementById('tab-nav');
-  if (nav) nav.style.display = 'flex';
+  // Solo mostrar nav si hay sesión activa
+  if (nav && usuarioActual) nav.style.display = 'flex';
 
   // Mover pg-conc al split derecho desde el inicio
   setTimeout(function() {
