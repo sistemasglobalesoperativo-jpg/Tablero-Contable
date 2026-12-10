@@ -7107,6 +7107,26 @@ function sgEsEfectivo(f) {
   return !sgEsElectronica(f);
 }
 // ────────────────────────────────────────────────────────────────────────────
+// sgGrupoFact global — clasifica facturas en 'operacional', 'especial' u 'otro'
+// Grupo 1 operacional: PUBLICIDAD, GPS, CAMARAS, PUBLICIDAD POLITICA PAGADA, PHARMASER
+// Grupo 2 especial:    CANJE, CAMILO, SOCIO PANTALLA, VENTA ACTIVOS (y estado=CANJE)
+function sgGrupoFact(f) {
+  var tipo    = (f.tipo||f['tipo']||'').toString().toUpperCase().trim();
+  var cliente = (f.cliente||'').toUpperCase();
+  var estado  = (f.estado||'').toUpperCase().trim();
+  if (tipo.indexOf('CANJE')>=0 || estado==='CANJE' ||
+      tipo.indexOf('CAMILO')>=0 ||
+      tipo.indexOf('SOCIO PANTALLA')>=0 || tipo.indexOf('PANTALLA')>=0 ||
+      tipo.indexOf('VENTA ACTIVO')>=0 || tipo.indexOf('VENTA DE ACTIVO')>=0 ||
+      cliente.indexOf('CAMILO CONTRERAS')>=0)
+    return 'especial';
+  if (tipo==='PUBLICIDAD' || tipo==='GPS' ||
+      tipo==='CAMARAS' || tipo==='CAMARA' || tipo==='CÁMARA' ||
+      tipo.indexOf('PUBLICIDAD POLITICA')>=0 || tipo.indexOf('POLITICA PAG')>=0 ||
+      tipo.indexOf('PHARMASER')>=0 || cliente.indexOf('PHARMASER')>=0)
+    return 'operacional';
+  return 'otro';
+}
 
 function renderFacturas() {
 
