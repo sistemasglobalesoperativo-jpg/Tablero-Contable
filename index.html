@@ -9823,8 +9823,10 @@ function renderCarteraHome() {
     function sgEsEspecial(f){
       var tipo=(f.tipo||'').toUpperCase().trim();
       var cli=(f.cliente||'').toUpperCase();
-      // Grupo especial (intragrupo): CANJE, CAMILO, SOCIO PANTALLA, VENTA ACTIVOS
+      var est=(f.estado||'').toUpperCase().trim();
+      // Grupo especial (intragrupo): CANJE (tipo o estado), CAMILO, SOCIO PANTALLA, VENTA ACTIVOS
       return tipo.indexOf('CANJE')>=0||
+             est==='CANJE'||
              tipo.indexOf('CAMILO')>=0||
              tipo.indexOf('SOCIO PANTALLA')>=0||
              tipo.indexOf('PANTALLA')>=0||
@@ -10478,8 +10480,10 @@ function renderResumenTablero() {
   function sgGrupoFact(f) {
     var tipo   = (f.tipo||f['tipo']||'').toString().toUpperCase().trim();
     var cliente= (f.cliente||'').toUpperCase();
-    // Grupo especial (intragrupo): CANJE, CAMILO, SOCIO PANTALLA, VENTA ACTIVOS
+    var estado = (f.estado||'').toUpperCase().trim();
+    // Grupo especial (intragrupo): CANJE (tipo o estado), CAMILO, SOCIO PANTALLA, VENTA ACTIVOS
     if (tipo.indexOf('CANJE') >= 0 ||
+        estado === 'CANJE' ||
         tipo.indexOf('CAMILO') >= 0 ||
         tipo.indexOf('SOCIO PANTALLA') >= 0 ||
         tipo.indexOf('PANTALLA') >= 0 ||
