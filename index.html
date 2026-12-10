@@ -9823,25 +9823,26 @@ function renderCarteraHome() {
     function sgEsEspecial(f){
       var tipo=(f.tipo||'').toUpperCase().trim();
       var cli=(f.cliente||'').toUpperCase();
-      // Grupo especial: CANJE, PHARMASER, CAMILO, VENTA ACTIVOS, SOCIO PANTALLA
+      // Grupo especial (intragrupo): CANJE, CAMILO, SOCIO PANTALLA, VENTA ACTIVOS
       return tipo.indexOf('CANJE')>=0||
-             tipo.indexOf('PHARMASER')>=0||
              tipo.indexOf('CAMILO')>=0||
-             tipo.indexOf('VENTA ACTIVO')>=0||
-             tipo.indexOf('VENTA DE ACTIVO')>=0||
              tipo.indexOf('SOCIO PANTALLA')>=0||
              tipo.indexOf('PANTALLA')>=0||
-             cli.indexOf('CAMILO CONTRERAS')>=0||
-             cli.indexOf('PHARMASER')>=0;
+             tipo.indexOf('VENTA ACTIVO')>=0||
+             tipo.indexOf('VENTA DE ACTIVO')>=0||
+             cli.indexOf('CAMILO CONTRERAS')>=0;
     }
     function sgEsOperacional(f){
       var tipo=(f.tipo||'').toUpperCase().trim();
-      // Grupo operacional: Publicidad (incluyendo política pagada), GPS, Cámaras
+      var cli=(f.cliente||'').toUpperCase();
+      // Grupo operacional: Publicidad, GPS, Cámaras, Publicidad Política Pagada, Pharmaser
       return tipo==='PUBLICIDAD'||
              tipo==='GPS'||
              tipo==='CAMARAS'||tipo==='CAMARA'||tipo==='CÁMARA'||
              tipo.indexOf('PUBLICIDAD POLITICA')>=0||
-             tipo.indexOf('POLITICA PAG')>=0;
+             tipo.indexOf('POLITICA PAG')>=0||
+             tipo.indexOf('PHARMASER')>=0||
+             cli.indexOf('PHARMASER')>=0;
     }
 
     // Extraer mes/año de una factura — acepta MAYÚSCULA, minúscula, con o sin año
@@ -9970,8 +9971,8 @@ function renderCarteraHome() {
     }
 
     var htmlCharts='';
-    htmlCharts+=sgDibujarChart(mmOper,'📺 Publicidad · GPS · Cámaras · Política','#1A2B6B');
-    htmlCharts+=sgDibujarChart(mmEspec,'🤝 Canje · Camilo · Pharmaser','#CC1818');
+    htmlCharts+=sgDibujarChart(mmOper,'📺 Publicidad · GPS · Cámaras · Política · Pharmaser','#1A2B6B');
+    htmlCharts+=sgDibujarChart(mmEspec,'🤝 Canje · Camilo · Socio Pantalla · Venta Activos','#CC1818');
     htmlCharts+='<div style="display:flex;gap:14px;margin-top:6px;flex-wrap:wrap">'
       +'<span style="font-size:10px;display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:2px;background:#1D9E75;display:inline-block"></span>Pagado</span>'
       +'<span style="font-size:10px;display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:2px;background:#EF9F27;display:inline-block"></span>Pendiente</span>'
@@ -10472,29 +10473,30 @@ function renderResumenTablero() {
 
   // ── SG: separar facturas por grupo ──────────────────────────────────
   // Grupo 1 — Operacional: tipo = PUBLICIDAD, GPS, CAMARAS
-  // Grupo 2 — Especial:    tipo = CANJE  o  cliente contiene CAMILO CONTRERAS o PHARMASER
+  // Grupo 1 — Operacional: PUBLICIDAD, GPS, CAMARAS, PUBLICIDAD POLITICA PAGADA, PHARMASER
+  // Grupo 2 — Especial:   CANJE, CAMILO, SOCIO PANTALLA, VENTA ACTIVOS
   function sgGrupoFact(f) {
     var tipo   = (f.tipo||f['tipo']||'').toString().toUpperCase().trim();
     var cliente= (f.cliente||'').toUpperCase();
-    // Grupo especial: CANJE, PHARMASER, CAMILO, VENTA ACTIVOS, SOCIO PANTALLA
+    // Grupo especial (intragrupo): CANJE, CAMILO, SOCIO PANTALLA, VENTA ACTIVOS
     if (tipo.indexOf('CANJE') >= 0 ||
-        tipo.indexOf('PHARMASER') >= 0 ||
         tipo.indexOf('CAMILO') >= 0 ||
-        tipo.indexOf('VENTA ACTIVO') >= 0 ||
-        tipo.indexOf('VENTA DE ACTIVO') >= 0 ||
         tipo.indexOf('SOCIO PANTALLA') >= 0 ||
         tipo.indexOf('PANTALLA') >= 0 ||
-        cliente.indexOf('CAMILO CONTRERAS') >= 0 ||
-        cliente.indexOf('PHARMASER') >= 0)
+        tipo.indexOf('VENTA ACTIVO') >= 0 ||
+        tipo.indexOf('VENTA DE ACTIVO') >= 0 ||
+        cliente.indexOf('CAMILO CONTRERAS') >= 0)
       return 'especial';
-    // Grupo operacional: Publicidad (incluye política pagada), GPS, Cámaras
+    // Grupo operacional: Publicidad, GPS, Cámaras, Publicidad Política Pagada, Pharmaser
     if (tipo === 'PUBLICIDAD' ||
         tipo === 'GPS' ||
         tipo === 'CAMARAS' || tipo === 'CAMARA' || tipo === 'CÁMARA' ||
         tipo.indexOf('PUBLICIDAD POLITICA') >= 0 ||
-        tipo.indexOf('POLITICA PAG') >= 0)
+        tipo.indexOf('POLITICA PAG') >= 0 ||
+        tipo.indexOf('PHARMASER') >= 0 ||
+        cliente.indexOf('PHARMASER') >= 0)
       return 'operacional';
-    // Si no cae en ningún grupo definido → operacional por defecto
+    // Si no cae en ningún grupo → operacional por defecto
     return 'otro';
   }
 
@@ -10696,13 +10698,13 @@ function renderResumenTablero() {
           +'<div style="display:flex;gap:10px;flex-wrap:wrap">'
           // Card operacional — clickeable
           +'<div onclick="rsDrilldown(\'📺 Publicidad · GPS · Cámaras · Política\',window._RS_FACOPER||[],\'Base gravable\')" style="flex:1;min-width:130px;background:#fff;border-radius:8px;padding:10px 12px;border-left:3px solid #1A2B6B;cursor:pointer" onmouseover="this.style.boxShadow=\'0 2px 10px rgba(26,43,107,.15)\'" onmouseout="this.style.boxShadow=\'none\'">'
-          +'<div style="font-size:10px;font-weight:700;color:#1A2B6B;margin-bottom:4px">📺 PUBLICIDAD · GPS · CÁMARAS · POLÍTICA</div>'
+          +'<div style="font-size:10px;font-weight:700;color:#1A2B6B;margin-bottom:4px">📺 PUBLICIDAD · GPS · CÁMARAS · POLÍTICA · PHARMASER</div>'
           +'<div style="font-size:15px;font-weight:700;color:#1A2B6B">'+F(totalOper)+'</div>'
           +'<div style="font-size:10px;color:#888;margin-top:2px">'+facOper.length+' facturas · '+Math.round(totalFact?totalOper/totalFact*100:0)+'% del total · <span style="color:#1A2B6B">ver detalle ›</span></div>'
           +'</div>'
           // Card canje/especial — clickeable
           +'<div onclick="rsDrilldown(\'🤝 Canje · Camilo · Pharmaser\',window._RS_FACESP||[],\'Base gravable\')" style="flex:1;min-width:130px;background:#fff;border-radius:8px;padding:10px 12px;border-left:3px solid #CC1818;cursor:pointer" onmouseover="this.style.boxShadow=\'0 2px 10px rgba(204,24,24,.15)\'" onmouseout="this.style.boxShadow=\'none\'">'
-          +'<div style="font-size:10px;font-weight:700;color:#CC1818;margin-bottom:4px">🤝 CANJE · CAMILO · PHARMASER</div>'
+          +'<div style="font-size:10px;font-weight:700;color:#CC1818;margin-bottom:4px">🤝 CANJE · CAMILO · SOCIO PANTALLA · VENTA ACTIVOS</div>'
           +'<div style="font-size:15px;font-weight:700;color:#CC1818">'+F(totalEspec)+'</div>'
           +'<div style="font-size:10px;color:#888;margin-top:2px">'+facEspec.length+' facturas · '+Math.round(totalFact?totalEspec/totalFact*100:0)+'% del total · <span style="color:#CC1818">ver detalle ›</span></div>'
           +'</div>'
