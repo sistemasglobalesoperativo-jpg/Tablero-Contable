@@ -1794,7 +1794,7 @@ var ALZAK_ORGS = {
     logo:         ALZAK_LOGO_GROUP,
     headerBg:     '#54504F',
     facturacion:  '1YFav2bStziF-VutI0G3Ee53SOBr980wqU6V4jFwVKrE',
-    radicadas:    '11BsR53WDybJofMoe7CJwR9NX-C6VnUpCRUPxUqrZoNY',
+    radicadas:    '10nVCUOm1yPzfhptvRKVlv0q4cyJ8jE4_vlapHw7sK8Q',
     egresos:      '1iIXe_rmuRTAqa2GZS7wnhTddonAKXuKGv7Dcy9IPt3s'
   },
   'FOUNDATION': {
@@ -1803,7 +1803,7 @@ var ALZAK_ORGS = {
     logo:         ALZAK_LOGO_GROUP,
     headerBg:     '#54504F',
     facturacion:  '1YFav2bStziF-VutI0G3Ee53SOBr980wqU6V4jFwVKrE',
-    radicadas:    '11BsR53WDybJofMoe7CJwR9NX-C6VnUpCRUPxUqrZoNY',
+    radicadas:    '10nVCUOm1yPzfhptvRKVlv0q4cyJ8jE4_vlapHw7sK8Q',
     egresos:      '1iIXe_rmuRTAqa2GZS7wnhTddonAKXuKGv7Dcy9IPt3s'
   }
 };
@@ -7146,39 +7146,95 @@ function renderFacturas() {
   var totalNeto    = totalBruto + totalIVA - totalRteIVA; // SG: sin retefuente
 
   var kp = g('fact-kpis');
-  if (kp) kp.innerHTML =
-    (function(){
-      var _BR = {'BANCOLOMBIA':1,'SUDAMERIS':1,'DAVIVIENDA':1,'BOLD':1,'BANCOLOMBIA / EFECTIVO':1,'SUDAMERIS / EFECTIVO':1};
-      var facElec2 = FACTURAS.filter(function(f){
-        if (!sgEsReal(f)) return false;
-        var num = String(f.num||f.factura||'').trim().toUpperCase();
-        return num.indexOf('FESG')===0;
-      });
-      var facBanco2 = FACTURAS.filter(function(f){
-        if (!sgEsReal(f)) return false;
-        var num = String(f.num||f.factura||'').trim().toUpperCase();
-        var banco = String(f.banco||'').trim().toUpperCase();
-        return (num===''||num==='NAN'||num==='EFECTIVO') && _BR[banco];
-      });
-      var facEfec2 = FACTURAS.filter(function(f){
-        if (!sgEsReal(f)) return false;
-        var num = String(f.num||f.factura||'').trim().toUpperCase();
-        var banco = String(f.banco||'').trim().toUpperCase();
-        return (num===''||num==='NAN'||num==='EFECTIVO') && !_BR[banco];
-      });
-      var brElec = facElec2.reduce(function(a,f){return a+(f.bruto||0);},0);
-      var brBanco = facBanco2.reduce(function(a,f){return a+(f.bruto||0);},0);
-      var brEfec = facEfec2.reduce(function(a,f){return a+(f.bruto||0);},0);
-      return '<div class="met"><div class="met-l" style="color:#888">🧾 Factura electrónica (FESG)</div><div class="met-v tb">'+F(brElec)+'</div><div class="met-s">'+facElec2.length+' con consecutivo</div></div>'+
-             '<div class="met"><div class="met-l" style="color:#0F6E56">🏦 Sin factura · ingresó a banco</div><div class="met-v" style="color:#0F6E56;font-weight:700">'+F(brBanco)+'</div><div class="met-s">'+facBanco2.length+' registros sin consecutivo</div></div>'+
-             '<div class="met"><div class="met-l" style="color:#CC1818">💵 Efectivo puro</div><div class="met-v" style="color:#CC1818;font-weight:700">'+F(brEfec)+'</div><div class="met-s">'+facEfec2.length+' registros en efectivo</div></div>'+
-             '<div class="met" style="border:1.5px solid rgba(26,43,107,.2)"><div class="met-l" style="color:#1A2B6B">📊 Total base gravable</div><div class="met-v" style="color:#1A2B6B;font-weight:700">'+F(brElec+brBanco+brEfec)+'</div><div class="met-s">Sin IVA · reales Ene–Sep</div></div>';
-    })()+
-    '<div class="met"><div class="met-l" style="color:#0F6E56">IVA generado 19%</div><div class="met-v" style="color:#0F6E56;font-weight:700">+' + F(totalIVA) + '</div><div class="met-s">IVA en facturas</div></div>' +
-    /* SG: sin retefuente — régimen simple */
-    '<div class="met"><div class="met-l" style="color:#3C3489">Rte. IVA 15%</div><div class="met-v" style="color:#3C3489;font-weight:700">−' + F(totalRteIVA) + '</div><div class="met-s">15% del IVA cobrado</div></div>' +
-    '<div class="met" style="border:1.5px solid #993C1D22"><div class="met-l" style="color:#993C1D">Neto a cobrar</div><div class="met-v" style="color:#993C1D;font-weight:700">' + F(totalNeto) + '</div><div class="met-s">Base+IVA−Retenciones</div></div>' +
-    '<div class="met"><div class="met-l" style="color:#888">% Recaudo</div><div class="met-v ' + (pctCobro>70?'tg':pctCobro>30?'tw':'tr') + '">' + pctCobro + '%</div><div class="met-s">' + FACTURAS.filter(function(f){return f.pagada;}).length + ' pagadas · ' + FACTURAS.filter(function(f){return !f.pagada;}).length + ' pendientes</div></div>';
+  if (kp) kp.innerHTML = (function(){
+    var _BR = {'BANCOLOMBIA':1,'SUDAMERIS':1,'DAVIVIENDA':1,'BOLD':1,'BANCOLOMBIA / EFECTIVO':1,'SUDAMERIS / EFECTIVO':1};
+    var FACT_R2 = FACTURAS.filter(function(f){ return sgEsReal(f); });
+
+    // Separar por grupo
+    function esGr1(f){ var gr=sgGrupoFact(f); return gr==='operacional'||gr==='otro'; }
+    function esGr2(f){ return sgGrupoFact(f)==='especial'; }
+
+    // Por tipo de ingreso
+    function esFESG(f){ return String(f.num||f.factura||'').trim().toUpperCase().indexOf('FESG')===0; }
+    function esBanco(f){ var n=String(f.num||f.factura||'').trim().toUpperCase(); var b=String(f.banco||'').trim().toUpperCase(); return (n===''||n==='NAN'||n==='EFECTIVO')&&_BR[b]; }
+    function esEfec(f){ var n=String(f.num||f.factura||'').trim().toUpperCase(); var b=String(f.banco||'').trim().toUpperCase(); return (n===''||n==='NAN'||n==='EFECTIVO')&&!_BR[b]; }
+
+    // Grupos × tipo
+    var g1Fesg  = FACT_R2.filter(function(f){ return esGr1(f)&&esFESG(f); });
+    var g1Banco = FACT_R2.filter(function(f){ return esGr1(f)&&esBanco(f); });
+    var g1Efec  = FACT_R2.filter(function(f){ return esGr1(f)&&esEfec(f); });
+    var g2Fesg  = FACT_R2.filter(function(f){ return esGr2(f)&&esFESG(f); });
+    var g2Banco = FACT_R2.filter(function(f){ return esGr2(f)&&esBanco(f); });
+    var g2Efec  = FACT_R2.filter(function(f){ return esGr2(f)&&esEfec(f); });
+    var g1All   = FACT_R2.filter(function(f){ return esGr1(f); });
+    var g2All   = FACT_R2.filter(function(f){ return esGr2(f); });
+
+    var v1Fesg=g1Fesg.reduce(function(a,f){return a+(f.bruto||0);},0);
+    var v1Banco=g1Banco.reduce(function(a,f){return a+(f.bruto||0);},0);
+    var v1Efec=g1Efec.reduce(function(a,f){return a+(f.bruto||0);},0);
+    var v2Fesg=g2Fesg.reduce(function(a,f){return a+(f.bruto||0);},0);
+    var v2Banco=g2Banco.reduce(function(a,f){return a+(f.bruto||0);},0);
+    var v2Efec=g2Efec.reduce(function(a,f){return a+(f.bruto||0);},0);
+    var tot1=g1All.reduce(function(a,f){return a+(f.bruto||0);},0);
+    var tot2=g2All.reduce(function(a,f){return a+(f.bruto||0);},0);
+    var totAll=tot1+tot2;
+
+    function kpBtn(label,val,n,color,bg,facList,titulo){
+      var key='_kpf_'+Math.random().toString(36).slice(2);
+      window[key]=facList;
+      return '<div onclick="rsDrilldown(\''+titulo+'\',window[\''+key+'\'],\'Base gravable\')" style="flex:1;min-width:140px;background:'+bg+';border-radius:9px;padding:11px 14px;cursor:pointer;border:1.5px solid '+color+'22" onmouseover="this.style.boxShadow=\'0 2px 8px rgba(0,0,0,.12)\'" onmouseout="this.style.boxShadow=\'none\'">'
+        +'<div style="font-size:9px;font-weight:700;color:'+color+';text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px">'+label+'</div>'
+        +'<div style="font-size:14px;font-weight:700;color:'+color+'">'+F(val)+'</div>'
+        +'<div style="font-size:9px;color:'+color+';opacity:.6;margin-top:2px">'+n+' facturas · clic para ver ›</div>'
+        +'</div>';
+    }
+
+    return '<div style="display:flex;flex-direction:column;gap:8px;width:100%">'
+      // ── Fila encabezados ──
+      +'<div style="display:grid;grid-template-columns:120px 1fr 1fr;gap:6px;align-items:center">'
+      +'<div></div>'
+      +'<div style="text-align:center;font-size:10px;font-weight:700;color:#1A2B6B;background:#EBF3FB;border-radius:6px;padding:4px 8px">📺 G1 · Publicidad · GPS · Cámaras · Política · Pharmaser</div>'
+      +'<div style="text-align:center;font-size:10px;font-weight:700;color:#CC1818;background:#FEF2F2;border-radius:6px;padding:4px 8px">🤝 G2 · Canje · Camilo · Socio Pantalla · Venta Activos</div>'
+      +'</div>'
+      // ── FESG ──
+      +'<div style="display:grid;grid-template-columns:120px 1fr 1fr;gap:6px;align-items:stretch">'
+      +'<div style="font-size:10px;font-weight:700;color:#54504F;padding:8px;background:#f5f4f0;border-radius:7px;display:flex;align-items:center">🧾 FESG</div>'
+      +kpBtn('G1 · FESG',v1Fesg,g1Fesg.length,'#1A2B6B','#EBF3FB',g1Fesg,'🧾 FESG · Grupo 1 Operacional')
+      +kpBtn('G2 · FESG',v2Fesg,g2Fesg.length,'#CC1818','#FEF2F2',g2Fesg,'🧾 FESG · Grupo 2 Especial')
+      +'</div>'
+      // ── Sin fact · Banco ──
+      +'<div style="display:grid;grid-template-columns:120px 1fr 1fr;gap:6px;align-items:stretch">'
+      +'<div style="font-size:10px;font-weight:700;color:#54504F;padding:8px;background:#f5f4f0;border-radius:7px;display:flex;align-items:center">🏦 Sin fact.·banco</div>'
+      +kpBtn('G1 · Banco',v1Banco,g1Banco.length,'#1A2B6B','#EBF3FB',g1Banco,'🏦 Sin factura·banco · Grupo 1 Operacional')
+      +kpBtn('G2 · Banco',v2Banco,g2Banco.length,'#CC1818','#FEF2F2',g2Banco,'🏦 Sin factura·banco · Grupo 2 Especial')
+      +'</div>'
+      // ── Efectivo ──
+      +'<div style="display:grid;grid-template-columns:120px 1fr 1fr;gap:6px;align-items:stretch">'
+      +'<div style="font-size:10px;font-weight:700;color:#54504F;padding:8px;background:#f5f4f0;border-radius:7px;display:flex;align-items:center">💵 Efectivo puro</div>'
+      +kpBtn('G1 · Efectivo',v1Efec,g1Efec.length,'#1A2B6B','#EBF3FB',g1Efec,'💵 Efectivo · Grupo 1 Operacional')
+      +kpBtn('G2 · Efectivo',v2Efec,g2Efec.length,'#CC1818','#FEF2F2',g2Efec,'💵 Efectivo · Grupo 2 Especial')
+      +'</div>'
+      // ── Totales ──
+      +'<div style="display:grid;grid-template-columns:120px 1fr 1fr 1fr;gap:6px;align-items:stretch;margin-top:4px;border-top:2px solid #e0ddd8;padding-top:8px">'
+      +'<div style="font-size:10px;font-weight:700;color:#54504F;padding:8px;background:#1a1a1a;border-radius:7px;color:#fff;display:flex;align-items:center">📊 TOTALES</div>'
+      +kpBtn('TOTAL G1',tot1,g1All.length,'#1A2B6B','#EBF3FB',g1All,'📊 Total Grupo 1 · Operacional')
+      +kpBtn('TOTAL G2',tot2,g2All.length,'#CC1818','#FEF2F2',g2All,'📊 Total Grupo 2 · Especial')
+      +'<div style="flex:1;min-width:140px;background:#F0FDF4;border-radius:9px;padding:11px 14px;border:1.5px solid #1D6F4222">'
+      +'<div style="font-size:9px;font-weight:700;color:#1D6F42;text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px">📊 TOTAL GENERAL</div>'
+      +'<div style="font-size:14px;font-weight:700;color:#1D6F42">'+F(totAll)+'</div>'
+      +'<div style="font-size:9px;color:#1D6F42;opacity:.6;margin-top:2px">'+FACT_R2.length+' facturas reales · Sin IVA</div>'
+      +'</div>'
+      +'</div>'
+      // ── Fila tributaria ──
+      +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">'
+      +'<div class="met"><div class="met-l" style="color:#0F6E56">IVA facturado 19%</div><div class="met-v" style="color:#0F6E56;font-weight:700">+'+F(totalIVA)+'</div><div class="met-s">IVA generado</div></div>'
+      +'<div class="met"><div class="met-l" style="color:#3C3489">Rte. IVA 15%</div><div class="met-v" style="color:#3C3489;font-weight:700">−'+F(totalRteIVA)+'</div><div class="met-s">15% del IVA cobrado</div></div>'
+      +'<div class="met"><div class="met-l" style="color:#888">Total a recibir</div><div class="met-v tb">'+F(totalNeto)+'</div><div class="met-s">Neto después retenciones</div></div>'
+      +'<div class="met"><div class="met-l" style="color:#CC1818">Cartera pendiente</div><div class="met-v tr">'+F(pendiente)+'</div><div class="met-s">'+FACTURAS.filter(function(f){return !f.pagada;}).length+' facturas por cobrar</div></div>'
+      +'<div class="met"><div class="met-l" style="color:#888">% Recaudo</div><div class="met-v '+(pctCobro>70?'tg':pctCobro>30?'tw':'tr')+'">'+pctCobro+'%</div><div class="met-s">'+FACTURAS.filter(function(f){return f.pagada;}).length+' pagadas</div></div>'
+      +'</div>'
+      +'</div>';
+  })();
 
   renderCalendarioCobros();
 
@@ -10518,6 +10574,8 @@ function renderResumenTablero() {
   window._FACT_R_GLOBAL = FACT_R; // sync global
   window._RS_FACESP  = facEspec;
   window._RS_FACTALL = FACT_R;
+  // Exponer sgGrupoFact globalmente para renderFacturas
+  window.sgGrupoFact = sgGrupoFact;
 
   var totalOper  = facOper.reduce(function(a,f){ return a+(f.bruto||0); }, 0);
   var totalEspec = facEspec.reduce(function(a,f){ return a+(f.bruto||0); }, 0);
