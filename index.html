@@ -21064,90 +21064,85 @@ function frToggleTabla(){
 
 function frRenderIVA(){}
 
-// ── Diagramas de barras por proveedor en Facturas Radicadas ───────────────────
+// ── Diagramas de barras Facturas Radicadas ────────────────────────────────────
+// Diagrama 1: Total general mes a mes (siempre)
+// Diagrama 2: Solo C.I. Frigorífico Octocaar (solo si tiene registros)
 function frRenderBarrasProveedores() {
   var el = document.getElementById('fr-barras-proveedores');
   if (!el) return;
   if (!FR_DATA || !FR_DATA.length) { el.innerHTML = ''; return; }
 
-  var MESES_ORD = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  var MESES_ORD   = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
   var MESES_SHORT = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
 
-  // Agrupar por proveedor y mes
-  var provData = {};
-  FR_DATA.forEach(function(r){
-    var prov = (r['Proveedor / Beneficiario']||'').trim();
-    if (!prov) return;
-    var fecha = r['Fecha']||'';
-    var mn = 0, yr = 0;
-    if (/^\d{2}\/\d{2}\/\d{4}$/.test(fecha)) {
-      mn = parseInt(fecha.split('/')[1]);
-      yr = parseInt(fecha.split('/')[2]);
-    }
-    if (!mn || !yr) return;
-    var mesKey = MESES_ORD[mn-1] + ' ' + yr;
-    if (!provData[prov]) provData[prov] = {};
-    if (!provData[prov][mesKey]) provData[prov][mesKey] = 0;
-    provData[prov][mesKey] += parseFloat(r['Total (COP)']||0);
-  });
-
-  // Solo proveedores con 2+ meses de datos
-  var provs = Object.keys(provData).filter(function(p){
-    return Object.keys(provData[p]).length >= 1;
-  }).sort(function(a,b){
-    var ta = Object.values(provData[a]).reduce(function(s,v){return s+v;},0);
-    var tb = Object.values(provData[b]).reduce(function(s,v){return s+v;},0);
-    return tb - ta;
-  });
-
-  if (!provs.length) { el.innerHTML = ''; return; }
-
-  // Meses únicos ordenados
+  // Meses únicos ordenados cronológicamente
   var mesesSet = {};
   FR_DATA.forEach(function(r){
     var fecha = r['Fecha']||'';
-    var mn = 0, yr = 0;
-    if (/^\d{2}\/\d{2}\/\d{4}$/.test(fecha)) { mn=parseInt(fecha.split('/')[1]); yr=parseInt(fecha.split('/')[2]); }
-    if (mn && yr) mesesSet[yr*100+mn] = MESES_ORD[mn-1]+' '+yr;
+    if (/^\d{2}\/\d{2}\/\d{4}$/.test(fecha)) {
+      var mn=parseInt(fecha.split('/')[1]), yr=parseInt(fecha.split('/')[2]);
+      if (mn && yr) mesesSet[yr*100+mn] = {mes: MESES_ORD[mn-1]+' '+yr, short: MESES_SHORT[mn-1]};
+    }
   });
-  var mesesOrds = Object.keys(mesesSet).sort(function(a,b){return a-b;});
-  var meses = mesesOrds.map(function(k){ return mesesSet[k]; });
+  var mesesKeys = Object.keys(mesesSet).sort(function(a,b){return a-b;});
+  if (!mesesKeys.length) { el.innerHTML=''; return; }
+  var meses = mesesKeys.map(function(k){ return mesesSet[k]; });
 
+  // Totales por mes — general y Frigorífico
+  var totalMes = {}, frigoMes = {};
+  meses.forEach(function(m){ totalMes[m.mes]=0; frigoMes[m.mes]=0; });
+
+  FR_DATA.forEach(function(r){
+    var fecha = r['Fecha']||'';
+    if (!/^\d{2}\/\d{2}\/\d{4}$/.test(fecha)) return;
+    var mn=parseInt(fecha.split('/')[1]), yr=parseInt(fecha.split('/')[2]);
+    var mesKey = MESES_ORD[mn-1]+' '+yr;
+    var val = parseFloat(r['Total (COP)']||0);
+    if (totalMes[mesKey] !== undefined) totalMes[mesKey] += val;
+    var prov = (r['Proveedor / Beneficiario']||'').toUpperCase();
+    if (prov.indexOf('FRIGORI') >= 0 || prov.indexOf('OCTOCAAR') >= 0 || prov.indexOf('OCTOCAAR') >= 0) {
+      if (frigoMes[mesKey] !== undefined) frigoMes[mesKey] += val;
+    }
+  });
+
+  var hayFrigo = Object.values(frigoMes).some(function(v){ return v > 0; });
   function F2(v){ return '$'+(v>=1e6?(Math.round(v/1e5)/10)+'M':Math.round(v/1000)+'K'); }
 
-  function dibujarBarra(prov, datos) {
-    var vals = meses.map(function(m){ return datos[m]||0; });
+  function dibujarChart(titulo, color, dataMes) {
+    var vals = meses.map(function(m){ return dataMes[m.mes]||0; });
     var maxV = Math.max.apply(null, vals) || 1;
     var total = vals.reduce(function(a,v){return a+v;},0);
-    var CH=90, PL=40, PT=12, PB=24, BW=Math.max(28, Math.min(60, Math.floor((400-PL)/meses.length)-6));
-    var CW = meses.length*(BW+6)+PL+20;
-    var svg = '<svg viewBox="0 0 '+CW+' '+(CH+PT+PB)+'" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:'+CW+'px">';
-    // Líneas guía
+    var CH=90, PL=42, PT=14, PB=24;
+    var BW = Math.max(24, Math.min(55, Math.floor((560-PL)/meses.length)-5));
+    var CW = meses.length*(BW+5)+PL+20;
+    var svg = '<svg viewBox="0 0 '+CW+' '+(CH+PT+PB)+'" xmlns="http://www.w3.org/2000/svg" style="width:100%">';
     [0,0.25,0.5,0.75,1].forEach(function(p){
-      var y = PT + CH - p*CH;
-      svg += '<line x1="'+PL+'" y1="'+y+'" x2="'+(CW-10)+'" y2="'+y+'" stroke="#f0ede8" stroke-width="1"/>';
+      var y = PT+CH-p*CH;
+      svg += '<line x1="'+PL+'" y1="'+y+'" x2="'+(CW-8)+'" y2="'+y+'" stroke="#f0ede8" stroke-width="1"/>';
       if(p>0) svg += '<text x="'+(PL-4)+'" y="'+(y+3)+'" text-anchor="end" font-size="8" fill="#bbb">'+F2(maxV*p)+'</text>';
     });
     vals.forEach(function(v,i){
-      var x = PL + i*(BW+6) + 3;
-      var h = v ? Math.max(3, (v/maxV)*CH) : 0;
-      var y = PT + CH - h;
-      if(h>0) svg += '<rect x="'+x+'" y="'+y+'" width="'+BW+'" height="'+h+'" fill="#0C447C" rx="3"/>';
-      if(v>0) svg += '<text x="'+(x+BW/2)+'" y="'+(y-3)+'" text-anchor="middle" font-size="8" font-weight="bold" fill="#0C447C">'+F2(v)+'</text>';
-      var mesShort = MESES_SHORT[MESES_ORD.indexOf(meses[i].split(' ')[0])];
-      svg += '<text x="'+(x+BW/2)+'" y="'+(PT+CH+PB-8)+'" text-anchor="middle" font-size="8" fill="#888">'+mesShort+'</text>';
+      var x = PL+i*(BW+5)+2;
+      var h = v ? Math.max(3,(v/maxV)*CH) : 0;
+      var y = PT+CH-h;
+      if(h>0) svg += '<rect x="'+x+'" y="'+y+'" width="'+BW+'" height="'+h+'" fill="'+color+'" rx="3" opacity="0.85"/>';
+      if(v>0) svg += '<text x="'+(x+BW/2)+'" y="'+(y-3)+'" text-anchor="middle" font-size="8" font-weight="bold" fill="'+color+'">'+F2(v)+'</text>';
+      svg += '<text x="'+(x+BW/2)+'" y="'+(PT+CH+PB-8)+'" text-anchor="middle" font-size="8" fill="#888">'+meses[i].short+'</text>';
     });
     svg += '</svg>';
-    return '<div style="background:#fff;border-radius:10px;padding:12px 14px;border:1px solid #e0ddd8;margin-bottom:10px">'
+    return '<div style="background:#fff;border-radius:10px;padding:12px 16px;border:1px solid #e0ddd8;margin-bottom:10px">'
       +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">'
-      +'<div style="font-size:11px;font-weight:700;color:#0C447C">🏢 '+prov+'</div>'
-      +'<div style="font-size:10px;color:#888">Total: <strong style="color:#0C447C">'+F2(total)+'</strong> · '+Object.keys(datos).length+' meses</div>'
+      +'<div style="font-size:11px;font-weight:700;color:'+color+'">'+titulo+'</div>'
+      +'<div style="font-size:10px;color:#888">Total: <strong style="color:'+color+'">'+F2(total)+'</strong></div>'
       +'</div>'+svg+'</div>';
   }
 
-  var html = '<div style="margin-top:4px;border-top:1px solid #e0ddd8;padding-top:12px">'
-    +'<div style="font-size:11px;font-weight:700;color:#54504F;margin-bottom:10px">📊 Facturación por proveedor · mes a mes</div>';
-  provs.forEach(function(p){ html += dibujarBarra(p, provData[p]); });
+  var html = '<div style="margin-top:12px;border-top:1px solid #e0ddd8;padding-top:14px">'
+    +'<div style="font-size:11px;font-weight:700;color:#54504F;margin-bottom:10px">📊 Facturas radicadas · mes a mes</div>'
+    + dibujarChart('📋 Total general contratistas y proveedores', '#0C447C', totalMes);
+  if (hayFrigo) {
+    html += dibujarChart('🏭 C.I. Frigorífico Octocaar y Cía. Ltda', '#CC1818', frigoMes);
+  }
   html += '</div>';
   el.innerHTML = html;
 }
