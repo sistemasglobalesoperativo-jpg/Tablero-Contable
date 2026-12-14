@@ -2199,12 +2199,67 @@ function alzakParseNum(val) {
   return isNaN(n) ? 0 : n;
 }
 
+// ── Leer radicadas directamente desde Google Sheets JSON API ─────────────────
+function cargarRadicadasDirecto() {
+  var ID_RAD = '10nVCUOm1yPzfhptvRKVlv0q4cyJ8jE4_vlapHw7sK8Q';
+  var url = 'https://docs.google.com/spreadsheets/d/' + ID_RAD + '/gviz/tq?tqx=out:json&sheet=Hoja%201';
+  fetch(url)
+    .then(function(r){ return r.text(); })
+    .then(function(txt){
+      // La respuesta viene envuelta: google.visualization.Query.setResponse({...})
+      var json = txt.replace(/^[^(]+\(/, '').replace(/\);?\s*$/, '');
+      var data = JSON.parse(json);
+      if (!data.table || !data.table.rows) return;
+      var cols = data.table.cols.map(function(c){ return c.label || c.id; });
+      FR_DATA = data.table.rows
+        .filter(function(row){ return row.c && row.c.some(function(cell){ return cell && cell.v != null && cell.v !== ''; }); })
+        .map(function(row){
+          var obj = {};
+          cols.forEach(function(col, i){
+            var cell = row.c[i];
+            obj[col] = (cell && cell.v != null) ? cell.v : '';
+          });
+          // Normalizar fecha
+          var rawFecha = obj['Fecha'] || '';
+          var fecha = '';
+          if (rawFecha instanceof Date) {
+            var d = rawFecha;
+            fecha = ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear();
+          } else if (typeof rawFecha === 'string' && rawFecha) {
+            // Formato Date(yyyy,mm,dd) de gviz
+            var dm = rawFecha.match(/Date\((\d+),(\d+),(\d+)\)/);
+            if (dm) fecha = ('0'+dm[3]).slice(-2)+'/'+('0'+(parseInt(dm[2])+1)).slice(-2)+'/'+dm[1];
+            else fecha = rawFecha;
+          }
+          return {
+            'Fecha':                    fecha,
+            'Categoria':                String(obj['Categoría']||obj['Categoria']||obj['categoria']||'').trim(),
+            'Proveedor / Beneficiario': String(obj['Proveedor / Beneficiario']||obj['Proveedor']||obj['Beneficiario']||'').trim(),
+            'Concepto':                 String(obj['Concepto']||obj['concepto']||'').trim(),
+            'N Comprobante':            String(obj['N Comprobante']||obj['N_Comprobante']||'').trim(),
+            'Subtotal (COP)':           parseFloat(obj['Subtotal (COP)']||0)||0,
+            'IVA (COP)':                parseFloat(obj['IVA (COP)']||0)||0,
+            'Total (COP)':              parseFloat(obj['Total (COP)']||0)||0,
+            'Estado':                   String(obj['Estado']||obj['estado']||'').trim()
+          };
+        });
+      console.log('Radicadas directas:', FR_DATA.length);
+      if (typeof frActualizarFiltros === 'function') frActualizarFiltros();
+      if (typeof frRender === 'function') { _FR_FUENTE_CACHE={}; _FR_MOVS_POOL=null; frRender(); }
+      mostrarToast('✅ Facturas radicadas: ' + FR_DATA.length + ' registros', '#1D6F42', 2500);
+    })
+    .catch(function(err){ console.warn('Radicadas directas error:', err); });
+}
+
 function alzakCargarDatosSheets(callback) {
   var org = alzakGetOrgActiva();
   var url = ALZAK_GS_URL + '?tab=_datos_todos'
     + '&sheetFac=' + encodeURIComponent(org.facturacion)
     + '&sheetRad=' + encodeURIComponent(org.radicadas)
     + '&sheetEgr=' + encodeURIComponent(org.egresos);
+
+  // Cargar radicadas directamente (no depende del GAS)
+  setTimeout(cargarRadicadasDirecto, 1000);
 
   // Cargar datos principales (rápido)
   alzakCargarDatosPrincipal(url, callback);
