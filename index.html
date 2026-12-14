@@ -2411,8 +2411,7 @@ function alzakCargarDatosPrincipal(url, callback) {
             var esCanje = estadoRaw.toUpperCase() === 'CANJE' ||
                           tipoRaw.toUpperCase().indexOf('CANJE') >= 0 ||
                           tipoRaw.toUpperCase().indexOf('CAMILO') >= 0 ||
-                          (r['banco']||'').toUpperCase() === 'CANJE' ||
-                          (r['banco']||'').toUpperCase() === 'SEÑOR CAMILO';
+                          (r['banco']||'').toUpperCase() === 'CANJE';
             // Si es canje → siempre pagada (es un intercambio, no hay deuda)
             var pagada = esCanje ||
                          estadoRaw.toLowerCase().indexOf('pagad') >= 0 ||
@@ -6677,11 +6676,11 @@ function cerrarDetalle() {
 function estadoFact(f) {
 
   // Canje → estado especial (no es deuda, es intercambio)
+  // NOTA: banco "SEÑOR CAMILO" NO implica canje — puede ser publicidad real pagada por Camilo
   if ((f.estado||'').toUpperCase() === 'CANJE' ||
       (f.tipo||'').toUpperCase().indexOf('CANJE') >= 0 ||
       (f.tipo||'').toUpperCase().indexOf('CAMILO') >= 0 ||
-      (f.banco||'').toUpperCase() === 'CANJE' ||
-      (f.banco||'').toUpperCase() === 'SEÑOR CAMILO')
+      (f.banco||'').toUpperCase() === 'CANJE')
     return 'CANJE';
 
   if (f.pagada) return 'pagada';
@@ -6771,7 +6770,7 @@ function sgGrupoIngreso(f) {
   var banco = (f.banco||'').toUpperCase();
   var num   = (f.num||'').toUpperCase();
   // Canje primero
-  if (tipo.indexOf('CANJE')>=0 || tipo.indexOf('CAMILO')>=0 || banco==='CANJE' || banco==='SEÑOR CAMILO' || (f.estado||'').toUpperCase()==='CANJE') return 'canje';
+  if (tipo.indexOf('CANJE')>=0 || tipo.indexOf('CAMILO')>=0 || banco==='CANJE' || (f.estado||'').toUpperCase()==='CANJE') return 'canje';
   // FESG
   if (num.indexOf('FESG')===0) return 'fesg';
   // Sin factura + banco real
@@ -9878,10 +9877,10 @@ function renderCarteraHome() {
       function _btn(label,val,n,color,bg,lista,titulo){
         var k='hk'+(Date.now())+(++_hkIdx);
         window._SG_HK[k]={lista:lista,titulo:titulo};
-        return '<div onclick="var d=window._SG_HK[\''+k+'\']; if(d)rsDrilldown(d.titulo,d.lista,\'Base gravable\')" style="background:'+bg+';border-radius:8px;padding:9px 11px;cursor:pointer;border:1.5px solid '+color+'33" onmouseover="this.style.boxShadow=\'0 2px 8px rgba(0,0,0,.12)\'" onmouseout="this.style.boxShadow=\'none\'">'
-          +'<div style="font-size:9px;font-weight:700;color:'+color+';text-transform:uppercase;margin-bottom:4px">'+label+'</div>'
-          +'<div style="font-size:13px;font-weight:700;color:'+color+'">'+F(val)+'</div>'
-          +'<div style="font-size:9px;color:'+color+';opacity:.6;margin-top:1px">'+n+' fact · clic ›</div>'
+        return '<div onclick="var d=window._SG_HK[\''+k+'\']; if(d)rsDrilldown(d.titulo,d.lista,\'Base gravable\')" style="background:'+bg+';border-radius:7px;padding:7px 10px;cursor:pointer;border:1.5px solid '+color+'33" onmouseover="this.style.boxShadow=\'0 2px 6px rgba(0,0,0,.1)\'" onmouseout="this.style.boxShadow=\'none\'">'
+          +'<div style="font-size:8px;font-weight:700;color:'+color+';text-transform:uppercase;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+label+'</div>'
+          +'<div style="font-size:12px;font-weight:700;color:'+color+'">'+F(val)+'</div>'
+          +'<div style="font-size:8px;color:'+color+';opacity:.6">'+n+' fact ›</div>'
           +'</div>';
       }
 
@@ -9891,10 +9890,12 @@ function renderCarteraHome() {
           return _btn(it.label, it.val, it.n, color, 'rgba(255,255,255,0.7)', it.lista, it.titulo);
         }).join('');
         var totalBtn = _btn('TOTAL', totalVal, totalN, color, 'rgba(255,255,255,0.9)', totalLista, 'Total '+titulo);
-        return '<div style="flex:1;min-width:200px;background:'+bgHeader+';border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px">'
-          +'<div style="font-size:11px;font-weight:700;color:'+color+';margin-bottom:4px;letter-spacing:.03em">'+titulo+'</div>'
+        return '<div style="flex:1;min-width:180px;background:'+bgHeader+';border-radius:10px;padding:10px 12px">'
+          +'<div style="font-size:10px;font-weight:700;color:'+color+';margin-bottom:8px;letter-spacing:.03em">'+titulo+'</div>'
+          +'<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px">'
           +filas
-          +'<div style="border-top:1.5px solid '+color+'33;margin-top:4px;padding-top:8px">'
+          +'</div>'
+          +'<div style="border-top:1.5px solid '+color+'33;margin-top:8px;padding-top:6px">'
           +totalBtn
           +'</div>'
           +'</div>';
@@ -9920,27 +9921,22 @@ function renderCarteraHome() {
         ], tot2, g2All.length, g2All
       );
 
-      var colTotal = '<div style="flex:1;min-width:200px;background:#F0FDF4;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px">'
-        +'<div style="font-size:11px;font-weight:700;color:#1D6F42;margin-bottom:4px;letter-spacing:.03em">📊 Total General</div>'
-        +'<div style="display:flex;flex-direction:column;gap:6px;flex:1;justify-content:space-between">'
-        // G1 resumen
-        +'<div style="background:rgba(255,255,255,0.7);border-radius:8px;padding:10px 12px;border-left:3px solid #1A2B6B">'
-        +'<div style="font-size:9px;font-weight:700;color:#1A2B6B;text-transform:uppercase;margin-bottom:3px">G1 · Operacional</div>'
-        +'<div style="font-size:18px;font-weight:700;color:#1A2B6B">'+F(tot1)+'</div>'
-        +'<div style="font-size:9px;color:#1A2B6B;opacity:.6">'+g1All.length+' facturas</div>'
+      var colTotal = '<div style="flex:1;min-width:160px;max-width:220px;background:#F0FDF4;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:7px">'
+        +'<div style="font-size:10px;font-weight:700;color:#1D6F42;margin-bottom:2px">📊 Total General</div>'
+        +'<div style="background:rgba(255,255,255,0.8);border-radius:7px;padding:7px 10px;border-left:3px solid #1A2B6B">'
+        +'<div style="font-size:8px;font-weight:700;color:#1A2B6B;text-transform:uppercase;margin-bottom:1px">G1 · Operacional</div>'
+        +'<div style="font-size:15px;font-weight:700;color:#1A2B6B">'+F(tot1)+'</div>'
+        +'<div style="font-size:8px;color:#1A2B6B;opacity:.6">'+g1All.length+' facturas</div>'
         +'</div>'
-        // G2 resumen
-        +'<div style="background:rgba(255,255,255,0.7);border-radius:8px;padding:10px 12px;border-left:3px solid #CC1818">'
-        +'<div style="font-size:9px;font-weight:700;color:#CC1818;text-transform:uppercase;margin-bottom:3px">G2 · Especial</div>'
-        +'<div style="font-size:18px;font-weight:700;color:#CC1818">'+F(tot2)+'</div>'
-        +'<div style="font-size:9px;color:#CC1818;opacity:.6">'+g2All.length+' facturas</div>'
+        +'<div style="background:rgba(255,255,255,0.8);border-radius:7px;padding:7px 10px;border-left:3px solid #CC1818">'
+        +'<div style="font-size:8px;font-weight:700;color:#CC1818;text-transform:uppercase;margin-bottom:1px">G2 · Especial</div>'
+        +'<div style="font-size:15px;font-weight:700;color:#CC1818">'+F(tot2)+'</div>'
+        +'<div style="font-size:8px;color:#CC1818;opacity:.6">'+g2All.length+' facturas</div>'
         +'</div>'
-        // Total
-        +'<div style="background:rgba(255,255,255,0.9);border-radius:8px;padding:10px 12px;border:2px solid #1D6F42;margin-top:4px">'
-        +'<div style="font-size:9px;font-weight:700;color:#1D6F42;text-transform:uppercase;margin-bottom:3px">Total facturado</div>'
-        +'<div style="font-size:22px;font-weight:700;color:#1D6F42">'+F(tot1+tot2)+'</div>'
-        +'<div style="font-size:9px;color:#1D6F42;opacity:.6">'+FACT_REALES.length+' facturas reales · Sin IVA</div>'
-        +'</div>'
+        +'<div style="background:rgba(255,255,255,0.95);border-radius:7px;padding:8px 10px;border:2px solid #1D6F42">'
+        +'<div style="font-size:8px;font-weight:700;color:#1D6F42;text-transform:uppercase;margin-bottom:1px">Total facturado</div>'
+        +'<div style="font-size:18px;font-weight:700;color:#1D6F42">'+F(tot1+tot2)+'</div>'
+        +'<div style="font-size:8px;color:#1D6F42;opacity:.6">'+FACT_REALES.length+' fact · Sin IVA</div>'
         +'</div>'
         +'</div>';
 
