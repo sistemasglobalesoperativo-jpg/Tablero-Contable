@@ -9891,9 +9891,9 @@ function renderCarteraHome() {
           return _btn(it.label, it.val, it.n, color, 'rgba(255,255,255,0.7)', it.lista, it.titulo);
         }).join('');
         var totalBtn = _btn('TOTAL', totalVal, totalN, color, 'rgba(255,255,255,0.95)', totalLista, 'Total '+titulo);
-        return '<div style="flex:1;min-width:180px;background:'+bgHeader+';border-radius:10px;padding:10px 12px">'
+        return '<div style="flex:1;min-width:280px;background:'+bgHeader+';border-radius:10px;padding:10px 12px">'
           +'<div style="font-size:10px;font-weight:700;color:'+color+';margin-bottom:8px;letter-spacing:.03em">'+titulo+'</div>'
-          +'<div style="display:grid;grid-template-columns:repeat(2,1fr) auto;gap:6px;align-items:stretch">'
+          +'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;align-items:stretch">'
           +filas
           +totalBtn
           +'</div>'
@@ -9920,7 +9920,7 @@ function renderCarteraHome() {
         ], tot2, g2All.length, g2All
       );
 
-      var colTotal = '<div style="flex:1;min-width:160px;max-width:220px;background:#F0FDF4;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:7px">'
+      var colTotal = '<div style="flex:0 0 180px;background:#F0FDF4;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:7px">'
         +'<div style="font-size:10px;font-weight:700;color:#1D6F42;margin-bottom:2px">📊 Total General</div>'
         +'<div style="background:rgba(255,255,255,0.8);border-radius:7px;padding:7px 10px;border-left:3px solid #1A2B6B">'
         +'<div style="font-size:8px;font-weight:700;color:#1A2B6B;text-transform:uppercase;margin-bottom:1px">G1 · Operacional</div>'
