@@ -9885,34 +9885,67 @@ function renderCarteraHome() {
           +'</div>';
       }
 
-      return '<div style="grid-column:1/-1;display:grid;grid-template-columns:90px repeat(2,1fr) repeat(2,1fr) repeat(2,1fr) repeat(2,1fr);gap:5px;align-items:center">'
-        // Headers
-        +'<div></div>'
-        +'<div style="grid-column:span 2;text-align:center;font-size:9px;font-weight:700;color:#1A2B6B;background:#EBF3FB;border-radius:5px;padding:3px 6px">📺 G1 · Publicidad · GPS · Cámaras · Política · Pharmaser</div>'
-        +'<div style="grid-column:span 2;text-align:center;font-size:9px;font-weight:700;color:#CC1818;background:#FEF2F2;border-radius:5px;padding:3px 6px">🤝 G2 · Canje · Camilo · Socio Pantalla · Venta Activos</div>'
-        +'<div style="grid-column:span 2;text-align:center;font-size:9px;font-weight:700;color:#1D6F42;background:#F0FDF4;border-radius:5px;padding:3px 6px">📊 Totales</div>'
-        +'<div></div>'
-        // FESG
-        +'<div style="font-size:9px;font-weight:700;color:#54504F;padding:5px 7px;background:#f5f4f0;border-radius:6px">🧾 FESG</div>'
-        +_btn('G1·FESG',v1f,g1f.length,'#1A2B6B','#EBF3FB',g1f,'🧾 FESG · Grupo 1')
-        +_btn('G2·FESG',v2f,g2f.length,'#CC1818','#FEF2F2',g2f,'🧾 FESG · Grupo 2')
-        // Banco
-        +'<div style="font-size:9px;font-weight:700;color:#54504F;padding:5px 7px;background:#f5f4f0;border-radius:6px">🏦 Banco</div>'
-        +_btn('G1·Banco',v1b,g1b.length,'#1A2B6B','#EBF3FB',g1b,'🏦 Banco · Grupo 1')
-        +_btn('G2·Banco',v2b,g2b.length,'#CC1818','#FEF2F2',g2b,'🏦 Banco · Grupo 2')
-        // Totales
-        +_btn('TOTAL G1',tot1,g1All.length,'#1A2B6B','#EBF3FB',g1All,'📊 Total Grupo 1')
-        +_btn('TOTAL G2',tot2,g2All.length,'#CC1818','#FEF2F2',g2All,'📊 Total Grupo 2')
-        // Efectivo
-        +'<div style="font-size:9px;font-weight:700;color:#54504F;padding:5px 7px;background:#f5f4f0;border-radius:6px">💵 Efectivo</div>'
-        +_btn('G1·Efectivo',v1e,g1e.length,'#1A2B6B','#EBF3FB',g1e,'💵 Efectivo · Grupo 1')
-        +_btn('G2·Efectivo',v2e,g2e.length,'#CC1818','#FEF2F2',g2e,'💵 Efectivo · Grupo 2')
-        // Total general
-        +'<div style="grid-column:span 2;background:#F0FDF4;border-radius:8px;padding:9px 11px;border:1.5px solid #1D6F4233">'
-        +'<div style="font-size:9px;font-weight:700;color:#1D6F42;text-transform:uppercase;margin-bottom:4px">📊 TOTAL GENERAL</div>'
-        +'<div style="font-size:13px;font-weight:700;color:#1D6F42">'+F(tot1+tot2)+'</div>'
-        +'<div style="font-size:9px;color:#1D6F42;opacity:.6;margin-top:1px">'+FACT_REALES.length+' facturas reales · Sin IVA</div>'
+      // ── Layout 3 columnas: G1 | G2 | Total ────────────────────────
+      function _col(titulo, color, bgHeader, items, totalVal, totalN, totalLista){
+        var filas = items.map(function(it){
+          return _btn(it.label, it.val, it.n, color, 'rgba(255,255,255,0.7)', it.lista, it.titulo);
+        }).join('');
+        var totalBtn = _btn('TOTAL', totalVal, totalN, color, 'rgba(255,255,255,0.9)', totalLista, 'Total '+titulo);
+        return '<div style="flex:1;min-width:200px;background:'+bgHeader+';border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px">'
+          +'<div style="font-size:11px;font-weight:700;color:'+color+';margin-bottom:4px;letter-spacing:.03em">'+titulo+'</div>'
+          +filas
+          +'<div style="border-top:1.5px solid '+color+'33;margin-top:4px;padding-top:8px">'
+          +totalBtn
+          +'</div>'
+          +'</div>';
+      }
+
+      var colG1 = _col(
+        '📺 G1 · Publicidad · GPS · Cámaras · Política · Pharmaser',
+        '#1A2B6B', '#EBF3FB',
+        [
+          {label:'🧾 Factura electrónica (FESG)', val:v1f, n:g1f.length, lista:g1f, titulo:'FESG Grupo 1'},
+          {label:'🏦 Sin factura · ingresó a banco', val:v1b, n:g1b.length, lista:g1b, titulo:'Banco Grupo 1'},
+          {label:'💵 Efectivo puro', val:v1e, n:g1e.length, lista:g1e, titulo:'Efectivo Grupo 1'}
+        ], tot1, g1All.length, g1All
+      );
+
+      var colG2 = _col(
+        '🤝 G2 · Canje · Camilo · Socio Pantalla · Venta Activos',
+        '#CC1818', '#FEF2F2',
+        [
+          {label:'🧾 Factura electrónica (FESG)', val:v2f, n:g2f.length, lista:g2f, titulo:'FESG Grupo 2'},
+          {label:'🏦 Sin factura · ingresó a banco', val:v2b, n:g2b.length, lista:g2b, titulo:'Banco Grupo 2'},
+          {label:'💵 Efectivo puro', val:v2e, n:g2e.length, lista:g2e, titulo:'Efectivo Grupo 2'}
+        ], tot2, g2All.length, g2All
+      );
+
+      var colTotal = '<div style="flex:1;min-width:200px;background:#F0FDF4;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px">'
+        +'<div style="font-size:11px;font-weight:700;color:#1D6F42;margin-bottom:4px;letter-spacing:.03em">📊 Total General</div>'
+        +'<div style="display:flex;flex-direction:column;gap:6px;flex:1;justify-content:space-between">'
+        // G1 resumen
+        +'<div style="background:rgba(255,255,255,0.7);border-radius:8px;padding:10px 12px;border-left:3px solid #1A2B6B">'
+        +'<div style="font-size:9px;font-weight:700;color:#1A2B6B;text-transform:uppercase;margin-bottom:3px">G1 · Operacional</div>'
+        +'<div style="font-size:18px;font-weight:700;color:#1A2B6B">'+F(tot1)+'</div>'
+        +'<div style="font-size:9px;color:#1A2B6B;opacity:.6">'+g1All.length+' facturas</div>'
         +'</div>'
+        // G2 resumen
+        +'<div style="background:rgba(255,255,255,0.7);border-radius:8px;padding:10px 12px;border-left:3px solid #CC1818">'
+        +'<div style="font-size:9px;font-weight:700;color:#CC1818;text-transform:uppercase;margin-bottom:3px">G2 · Especial</div>'
+        +'<div style="font-size:18px;font-weight:700;color:#CC1818">'+F(tot2)+'</div>'
+        +'<div style="font-size:9px;color:#CC1818;opacity:.6">'+g2All.length+' facturas</div>'
+        +'</div>'
+        // Total
+        +'<div style="background:rgba(255,255,255,0.9);border-radius:8px;padding:10px 12px;border:2px solid #1D6F42;margin-top:4px">'
+        +'<div style="font-size:9px;font-weight:700;color:#1D6F42;text-transform:uppercase;margin-bottom:3px">Total facturado</div>'
+        +'<div style="font-size:22px;font-weight:700;color:#1D6F42">'+F(tot1+tot2)+'</div>'
+        +'<div style="font-size:9px;color:#1D6F42;opacity:.6">'+FACT_REALES.length+' facturas reales · Sin IVA</div>'
+        +'</div>'
+        +'</div>'
+        +'</div>';
+
+      return '<div style="grid-column:1/-1;display:flex;gap:12px;flex-wrap:wrap">'
+        +colG1+colG2+colTotal
         +'</div>';
     })()+
     '<div class="ind"><div class="ind-l" style="color:#0F6E56">IVA facturado 19%</div><div class="ind-v" style="color:#0F6E56;font-weight:700">+'+F(dIVA)+'</div><div class="ind-s">IVA generado</div></div>'+
