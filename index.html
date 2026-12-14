@@ -462,12 +462,12 @@ tbody tr:hover td{background:var(--cyan-light);}
 
 
 <div id="login-screen" style="display:flex;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:99999;align-items:center;justify-content:center;">
-<div style="background:#fff;border-radius:16px;padding:40px 44px;width:400px;max-width:94vw;box-shadow:0 32px 80px rgba(0,0,0,.5);text-align:center;">
+<div style="background:#fff;border-radius:16px;padding:40px 44px;width:360px;max-width:94vw;box-shadow:0 32px 80px rgba(0,0,0,.5);text-align:center;">
   <div style="font-size:15px;font-weight:700;color:#54504F;margin-bottom:4px;">SG</div>
   <div style="font-size:13px;font-weight:700;color:#333;margin-bottom:4px;">Tablero Contable</div>
-  <div style="font-size:11px;color:#9ca3af;margin-bottom:24px;">Sistemas Globales Cartagena SAS · NIT 901.988.106-0</div>
+  <div style="font-size:11px;color:#9ca3af;margin-bottom:28px;">Sistemas Globales Cartagena SAS · NIT 901.988.106-0</div>
 
-  <!-- Botón Google Sign-In -->
+  <!-- Solo Google Sign-In -->
   <div id="g_id_onload"
     data-client_id="612340221404-b85b326h7b7bc14dd0dkvog1opmuqtpd.apps.googleusercontent.com"
     data-callback="onGoogleLogin"
@@ -482,37 +482,10 @@ tbody tr:hover td{background:var(--cyan-light);}
     data-logo_alignment="left"
     data-width="320">
   </div>
-  <div id="login-error-google" style="display:none;background:#FEE2E2;color:#991B1B;border-radius:8px;padding:10px 14px;font-size:12px;margin:10px 0;">
+  <div id="login-error-google" style="display:none;background:#FEE2E2;color:#991B1B;border-radius:8px;padding:10px 14px;font-size:12px;margin-top:14px;">
   </div>
 
-  <!-- Separador -->
-  <div style="display:flex;align-items:center;gap:10px;margin:18px 0 16px;">
-    <div style="flex:1;height:1px;background:#e5e7eb;"></div>
-    <div style="font-size:11px;color:#9ca3af;">o ingresa con usuario</div>
-    <div style="flex:1;height:1px;background:#e5e7eb;"></div>
-  </div>
-
-  <!-- Formulario usuario/contraseña -->
-  <div style="margin-bottom:14px;text-align:left;">
-    <label style="font-size:11px;font-weight:700;color:#555;display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em">Usuario</label>
-    <input id="login-user" type="text" placeholder="usuario" autocomplete="username"
-      style="width:100%;padding:10px 14px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:14px;outline:none;box-sizing:border-box;"
-      onkeydown="if(event.key==='Enter')hacerLogin()">
-  </div>
-  <div style="margin-bottom:16px;text-align:left;">
-    <label style="font-size:11px;font-weight:700;color:#555;display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em">Contraseña</label>
-    <input id="login-pass" type="password" placeholder="••••••••" autocomplete="current-password"
-      style="width:100%;padding:10px 14px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:14px;outline:none;box-sizing:border-box;"
-      onkeydown="if(event.key==='Enter')hacerLogin()">
-  </div>
-  <div id="login-error" style="display:none;background:#FEE2E2;color:#991B1B;border-radius:8px;padding:10px 14px;font-size:12px;margin-bottom:14px;">
-    Usuario o contraseña incorrectos.
-  </div>
-  <button onclick="hacerLogin()"
-    style="width:100%;padding:12px;background:#1a1a1a;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;">
-    Ingresar →
-  </button>
-  <div style="margin-top:16px;font-size:10px;color:#9ca3af;">
+  <div style="margin-top:20px;font-size:10px;color:#9ca3af;">
     🔒 Acceso restringido · Solo personal autorizado Sistemas Globales
   </div>
 </div>
@@ -1762,14 +1735,15 @@ function verificarSesion() {
 
       var d = JSON.parse(s);
 
-      for (var i = 0; i < USUARIOS.length; i++) {
+      // Verificar expiración 24h
+      var ahora = Date.now();
+      if (d.loginTs && (ahora - d.loginTs) > 24*60*60*1000) {
+        localStorage.removeItem(SESSION_KEY); return false;
+      }
 
-        if (USUARIOS[i].user === d.user && USUARIOS[i].pass === d.pass) {
-
-          usuarioActual = USUARIOS[i]; return true;
-
-        }
-
+      // Sesión Google
+      if (d.email && typeof GOOGLE_ROLES !== 'undefined' && GOOGLE_ROLES[d.email]) {
+        usuarioActual = d; return true;
       }
 
     }
@@ -9920,27 +9894,27 @@ function renderCarteraHome() {
         ], tot2, g2All.length, g2All
       );
 
-      var colTotal = '<div style="flex:0 0 180px;background:#F0FDF4;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:7px">'
-        +'<div style="font-size:10px;font-weight:700;color:#1D6F42;margin-bottom:2px">📊 Total General</div>'
-        +'<div style="background:rgba(255,255,255,0.8);border-radius:7px;padding:7px 10px;border-left:3px solid #1A2B6B">'
-        +'<div style="font-size:8px;font-weight:700;color:#1A2B6B;text-transform:uppercase;margin-bottom:1px">G1 · Operacional</div>'
-        +'<div style="font-size:15px;font-weight:700;color:#1A2B6B">'+F(tot1)+'</div>'
+      var filaTotales = '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px">'
+        +'<div style="background:#EBF3FB;border-radius:8px;padding:8px 12px;border-left:3px solid #1A2B6B">'
+        +'<div style="font-size:8px;font-weight:700;color:#1A2B6B;text-transform:uppercase;margin-bottom:2px">G1 · Operacional</div>'
+        +'<div style="font-size:16px;font-weight:700;color:#1A2B6B">'+F(tot1)+'</div>'
         +'<div style="font-size:8px;color:#1A2B6B;opacity:.6">'+g1All.length+' facturas</div>'
         +'</div>'
-        +'<div style="background:rgba(255,255,255,0.8);border-radius:7px;padding:7px 10px;border-left:3px solid #CC1818">'
-        +'<div style="font-size:8px;font-weight:700;color:#CC1818;text-transform:uppercase;margin-bottom:1px">G2 · Especial</div>'
-        +'<div style="font-size:15px;font-weight:700;color:#CC1818">'+F(tot2)+'</div>'
+        +'<div style="background:#FEF2F2;border-radius:8px;padding:8px 12px;border-left:3px solid #CC1818">'
+        +'<div style="font-size:8px;font-weight:700;color:#CC1818;text-transform:uppercase;margin-bottom:2px">G2 · Especial</div>'
+        +'<div style="font-size:16px;font-weight:700;color:#CC1818">'+F(tot2)+'</div>'
         +'<div style="font-size:8px;color:#CC1818;opacity:.6">'+g2All.length+' facturas</div>'
         +'</div>'
-        +'<div style="background:rgba(255,255,255,0.95);border-radius:7px;padding:8px 10px;border:2px solid #1D6F42">'
-        +'<div style="font-size:8px;font-weight:700;color:#1D6F42;text-transform:uppercase;margin-bottom:1px">Total facturado</div>'
-        +'<div style="font-size:18px;font-weight:700;color:#1D6F42">'+F(tot1+tot2)+'</div>'
-        +'<div style="font-size:8px;color:#1D6F42;opacity:.6">'+FACT_REALES.length+' fact · Sin IVA</div>'
+        +'<div style="background:#F0FDF4;border-radius:8px;padding:8px 12px;border:2px solid #1D6F42">'
+        +'<div style="font-size:8px;font-weight:700;color:#1D6F42;text-transform:uppercase;margin-bottom:2px">📊 Total Facturado</div>'
+        +'<div style="font-size:16px;font-weight:700;color:#1D6F42">'+F(tot1+tot2)+'</div>'
+        +'<div style="font-size:8px;color:#1D6F42;opacity:.6">'+FACT_REALES.length+' facturas · Sin IVA</div>'
         +'</div>'
         +'</div>';
 
-      return '<div style="grid-column:1/-1;display:flex;gap:12px;flex-wrap:wrap">'
-        +colG1+colG2+colTotal
+      return '<div style="grid-column:1/-1;display:flex;flex-direction:column;gap:8px">'
+        +'<div style="display:flex;gap:8px;flex-wrap:wrap">'+colG1+colG2+'</div>'
+        +filaTotales
         +'</div>';
     })()+
     (function(){
