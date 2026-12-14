@@ -1631,6 +1631,7 @@ function onGoogleLogin(response) {
     };
 
     try {
+      usuarioActual.loginTs = Date.now();
       localStorage.setItem(SESSION_KEY, JSON.stringify(usuarioActual));
     } catch(e){}
 
@@ -1659,7 +1660,7 @@ function hacerLogin() {
     return;
   }
   usuarioActual = found;
-  try { localStorage.setItem(SESSION_KEY, JSON.stringify(found)); } catch(e){}
+  try { found.loginTs = Date.now(); localStorage.setItem(SESSION_KEY, JSON.stringify(found)); } catch(e){}
   var ls = document.getElementById('login-screen');
   if (ls) ls.remove();
   var nav = document.getElementById('tab-nav');
@@ -9889,13 +9890,11 @@ function renderCarteraHome() {
         var filas = items.map(function(it){
           return _btn(it.label, it.val, it.n, color, 'rgba(255,255,255,0.7)', it.lista, it.titulo);
         }).join('');
-        var totalBtn = _btn('TOTAL', totalVal, totalN, color, 'rgba(255,255,255,0.9)', totalLista, 'Total '+titulo);
+        var totalBtn = _btn('TOTAL', totalVal, totalN, color, 'rgba(255,255,255,0.95)', totalLista, 'Total '+titulo);
         return '<div style="flex:1;min-width:180px;background:'+bgHeader+';border-radius:10px;padding:10px 12px">'
           +'<div style="font-size:10px;font-weight:700;color:'+color+';margin-bottom:8px;letter-spacing:.03em">'+titulo+'</div>'
-          +'<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px">'
+          +'<div style="display:grid;grid-template-columns:repeat(2,1fr) auto;gap:6px;align-items:stretch">'
           +filas
-          +'</div>'
-          +'<div style="border-top:1.5px solid '+color+'33;margin-top:8px;padding-top:6px">'
           +totalBtn
           +'</div>'
           +'</div>';
@@ -9944,26 +9943,22 @@ function renderCarteraHome() {
         +colG1+colG2+colTotal
         +'</div>';
     })()+
-    '<div class="ind"><div class="ind-l" style="color:#0F6E56">IVA facturado 19%</div><div class="ind-v" style="color:#0F6E56;font-weight:700">+'+F(dIVA)+'</div><div class="ind-s">IVA generado</div></div>'+
-    /* SG: sin retefuente — régimen simple */
-    '<div class="ind"><div class="ind-l" style="color:#3C3489">Rte. IVA 15%</div><div class="ind-v" style="color:#3C3489;font-weight:700">−'+F(dRteIVA)+'</div><div class="ind-s">15% del IVA</div></div>'+
-    '<div class="ind" style="border:1.5px solid rgba(153,60,29,.25)"><div class="ind-l" style="color:#993C1D">Total a recibir</div><div class="ind-v" style="color:#993C1D;font-weight:700">'+F(dNeto)+'</div><div class="ind-s">Neto después retenciones</div></div>'+
     (function(){
       var fPend = FACTURAS.filter(function(f){ return !f.pagada; });
-      var lblMes = '';
-      // Respetar el mes seleccionado en el chart (clic en barra)
       if (window.SG_MES_SEL && typeof sgMesAnioFact === 'function') {
-        fPend = fPend.filter(function(f){
-          var _ma = sgMesAnioFact(f);
-          return _ma && _ma.mes === window.SG_MES_SEL.mes && _ma.anio === window.SG_MES_SEL.anio;
-        });
-        var MNK=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
-        lblMes = ' · ' + MNK[window.SG_MES_SEL.mes-1] + ' ' + window.SG_MES_SEL.anio;
+        fPend = fPend.filter(function(f){ var _ma=sgMesAnioFact(f); return _ma&&_ma.mes===window.SG_MES_SEL.mes&&_ma.anio===window.SG_MES_SEL.anio; });
       }
       var carteraPend = fPend.reduce(function(a,f){ return a+(f.total||0); }, 0);
-      return '<div class="ind" style="border:1.5px solid rgba(226,75,74,.35);background:#fff9f9"><div class="ind-l" style="color:#A32D2D">🧾 Cartera pendiente'+lblMes+'</div><div class="ind-v" style="color:#A32D2D;font-weight:700">'+F(carteraPend)+'</div><div class="ind-s">'+fPend.length+' facturas por cobrar'+lblMes+'</div></div>';
-    })()+
-    '<div class="ind"><div class="ind-l">% Recaudo</div><div class="ind-v '+(pct>70?'tg':pct>30?'tw':'tr')+'">'+pct+'%</div><div style="height:4px;background:#e0ddd8;border-radius:2px;overflow:hidden;margin-top:5px"><div style="height:100%;background:'+(pct>70?'#1D9E75':pct>30?'#EF9F27':'#E24B4A')+';border-radius:2px;width:'+pct+'%"></div></div></div>';
+      var barW = pct+'%';
+      var barC = pct>70?'#1D9E75':pct>30?'#EF9F27':'#E24B4A';
+      return '<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:4px">'
+        +'<div class="ind"><div class="ind-l" style="color:#0F6E56">IVA facturado 19%</div><div class="ind-v" style="color:#0F6E56;font-weight:700">+'+F(dIVA)+'</div><div class="ind-s">IVA generado</div></div>'
+        +'<div class="ind"><div class="ind-l" style="color:#3C3489">Rte. IVA 15%</div><div class="ind-v" style="color:#3C3489;font-weight:700">−'+F(dRteIVA)+'</div><div class="ind-s">15% del IVA</div></div>'
+        +'<div class="ind" style="border:1.5px solid rgba(153,60,29,.25)"><div class="ind-l" style="color:#993C1D">Total a recibir</div><div class="ind-v" style="color:#993C1D;font-weight:700">'+F(dNeto)+'</div><div class="ind-s">Neto · Base+IVA−Rte</div></div>'
+        +'<div class="ind" style="border:1.5px solid rgba(226,75,74,.35);background:#fff9f9"><div class="ind-l" style="color:#A32D2D">Cartera pendiente</div><div class="ind-v" style="color:#A32D2D;font-weight:700">'+F(carteraPend)+'</div><div class="ind-s">'+fPend.length+' facturas por cobrar</div></div>'
+        +'<div class="ind"><div class="ind-l">% Recaudo</div><div class="ind-v '+(pct>70?'tg':pct>30?'tw':'tr')+'">'+pct+'%</div><div style="height:4px;background:#e0ddd8;border-radius:2px;overflow:hidden;margin-top:5px"><div style="height:100%;background:'+barC+';border-radius:2px;width:'+barW+'"></div></div></div>'
+        +'</div>';
+    })();
 
   // Barras mes a mes
 
@@ -15219,6 +15214,15 @@ function verificarSesion() {
     if (s) {
 
       var d = JSON.parse(s);
+
+      // Verificar expiración: sesión válida por 24 horas
+      var ahora = Date.now();
+      var loginTs = d.loginTs || 0;
+      var HORAS_24 = 24 * 60 * 60 * 1000;
+      if (loginTs && (ahora - loginTs) > HORAS_24) {
+        localStorage.removeItem(SESSION_KEY);
+        return false; // expirada
+      }
 
       // Sesión Google: tiene email y está en GOOGLE_ROLES
       if (d.email && typeof GOOGLE_ROLES !== 'undefined' && GOOGLE_ROLES[d.email]) {
