@@ -9803,7 +9803,7 @@ function renderCarteraHome() {
   var dRteIVA  = FACT_REALES.reduce(function(a,f){return a+(f.reteiva||0);},0);
   var dNeto    = dBruto + dIVA - dRteIVA; // SG: sin retefuente
 
-  var gridCols = 'repeat(6,1fr)';
+  var gridCols = '1fr';
   if(kp) kp.style.gridTemplateColumns = gridCols;
 
   if(kp)kp.innerHTML=
@@ -9856,15 +9856,64 @@ function renderCarteraHome() {
           +'</div>';
       }
 
-      return _kpiBtn('fesg',  '🧾 Factura electrónica (FESG)', brFESG,     facFESG.length+' con consecutivo',        '#1A2B6B', 'fesg')
-           + _kpiBtn('banco', '🏦 Sin factura · ingresó a banco', brSinFactBco, facSinFactBanco.length+' sin consecutivo', '#0F6E56', 'banco')
-           + _kpiBtn('efec',  '💵 Efectivo puro',              brEfecPuro,  facEfecPuro.length+' en efectivo',         '#CC1818', 'efectivo')
-           + '<div class="ind" onclick="filtGrupo(\'todas\')" style="cursor:pointer;border:1.5px solid rgba(204,24,24,.2);transition:all .15s" '
-           +'onmouseover="this.style.boxShadow=\'0 2px 8px rgba(0,0,0,.12)\'" onmouseout="this.style.boxShadow=\'none\'">'
-           +'<div class="ind-l" style="color:#1A2B6B">📊 Total base gravable</div>'
-           +'<div class="ind-v" style="color:#1A2B6B;font-weight:700">'+F(ingresoTotal)+'</div>'
-           +'<div class="ind-s" style="color:#1A2B6B;opacity:.7">Sin IVA · '+FACT_REALES.length+' reales · ver todo</div>'
-           +'</div>';
+      // ── Desglose G1 / G2 por tipo de ingreso ──────────────────────
+      var _BR2 = {'BANCOLOMBIA':1,'SUDAMERIS':1,'DAVIVIENDA':1,'BOLD':1,'BANCOLOMBIA / EFECTIVO':1,'SUDAMERIS / EFECTIVO':1};
+      function _esFESG(f){ return String(f.num||f.factura||'').trim().toUpperCase().indexOf('FESG')===0; }
+      function _esBco(f){ var n=String(f.num||f.factura||'').trim().toUpperCase(); var b=String(f.banco||'').trim().toUpperCase(); return (n===''||n==='NAN'||n==='EFECTIVO')&&_BR2[b]; }
+      function _esEfec(f){ var n=String(f.num||f.factura||'').trim().toUpperCase(); var b=String(f.banco||'').trim().toUpperCase(); return (n===''||n==='NAN'||n==='EFECTIVO')&&!_BR2[b]; }
+      function _gr1(f){ var gr=sgGrupoFact(f); return gr==='operacional'||gr==='otro'; }
+      function _gr2(f){ return sgGrupoFact(f)==='especial'; }
+
+      var g1f=FACT_REALES.filter(function(f){return _gr1(f)&&_esFESG(f);}), v1f=g1f.reduce(function(a,f){return a+(f.bruto||0);},0);
+      var g1b=FACT_REALES.filter(function(f){return _gr1(f)&&_esBco(f);}),  v1b=g1b.reduce(function(a,f){return a+(f.bruto||0);},0);
+      var g1e=FACT_REALES.filter(function(f){return _gr1(f)&&_esEfec(f);}), v1e=g1e.reduce(function(a,f){return a+(f.bruto||0);},0);
+      var g2f=FACT_REALES.filter(function(f){return _gr2(f)&&_esFESG(f);}), v2f=g2f.reduce(function(a,f){return a+(f.bruto||0);},0);
+      var g2b=FACT_REALES.filter(function(f){return _gr2(f)&&_esBco(f);}),  v2b=g2b.reduce(function(a,f){return a+(f.bruto||0);},0);
+      var g2e=FACT_REALES.filter(function(f){return _gr2(f)&&_esEfec(f);}), v2e=g2e.reduce(function(a,f){return a+(f.bruto||0);},0);
+      var g1All=FACT_REALES.filter(_gr1), tot1=g1All.reduce(function(a,f){return a+(f.bruto||0);},0);
+      var g2All=FACT_REALES.filter(_gr2), tot2=g2All.reduce(function(a,f){return a+(f.bruto||0);},0);
+
+      if(!window._SG_HK) window._SG_HK={};
+      var _hkIdx=0;
+      function _btn(label,val,n,color,bg,lista,titulo){
+        var k='hk'+(Date.now())+(++_hkIdx);
+        window._SG_HK[k]={lista:lista,titulo:titulo};
+        return '<div onclick="var d=window._SG_HK[\''+k+'\']; if(d)rsDrilldown(d.titulo,d.lista,\'Base gravable\')" style="background:'+bg+';border-radius:8px;padding:9px 11px;cursor:pointer;border:1.5px solid '+color+'33" onmouseover="this.style.boxShadow=\'0 2px 8px rgba(0,0,0,.12)\'" onmouseout="this.style.boxShadow=\'none\'">'
+          +'<div style="font-size:9px;font-weight:700;color:'+color+';text-transform:uppercase;margin-bottom:4px">'+label+'</div>'
+          +'<div style="font-size:13px;font-weight:700;color:'+color+'">'+F(val)+'</div>'
+          +'<div style="font-size:9px;color:'+color+';opacity:.6;margin-top:1px">'+n+' fact · clic ›</div>'
+          +'</div>';
+      }
+
+      return '<div style="grid-column:1/-1;display:grid;grid-template-columns:90px repeat(2,1fr) repeat(2,1fr) repeat(2,1fr) repeat(2,1fr);gap:5px;align-items:center">'
+        // Headers
+        +'<div></div>'
+        +'<div style="grid-column:span 2;text-align:center;font-size:9px;font-weight:700;color:#1A2B6B;background:#EBF3FB;border-radius:5px;padding:3px 6px">📺 G1 · Publicidad · GPS · Cámaras · Política · Pharmaser</div>'
+        +'<div style="grid-column:span 2;text-align:center;font-size:9px;font-weight:700;color:#CC1818;background:#FEF2F2;border-radius:5px;padding:3px 6px">🤝 G2 · Canje · Camilo · Socio Pantalla · Venta Activos</div>'
+        +'<div style="grid-column:span 2;text-align:center;font-size:9px;font-weight:700;color:#1D6F42;background:#F0FDF4;border-radius:5px;padding:3px 6px">📊 Totales</div>'
+        +'<div></div>'
+        // FESG
+        +'<div style="font-size:9px;font-weight:700;color:#54504F;padding:5px 7px;background:#f5f4f0;border-radius:6px">🧾 FESG</div>'
+        +_btn('G1·FESG',v1f,g1f.length,'#1A2B6B','#EBF3FB',g1f,'🧾 FESG · Grupo 1')
+        +_btn('G2·FESG',v2f,g2f.length,'#CC1818','#FEF2F2',g2f,'🧾 FESG · Grupo 2')
+        // Banco
+        +'<div style="font-size:9px;font-weight:700;color:#54504F;padding:5px 7px;background:#f5f4f0;border-radius:6px">🏦 Banco</div>'
+        +_btn('G1·Banco',v1b,g1b.length,'#1A2B6B','#EBF3FB',g1b,'🏦 Banco · Grupo 1')
+        +_btn('G2·Banco',v2b,g2b.length,'#CC1818','#FEF2F2',g2b,'🏦 Banco · Grupo 2')
+        // Totales
+        +_btn('TOTAL G1',tot1,g1All.length,'#1A2B6B','#EBF3FB',g1All,'📊 Total Grupo 1')
+        +_btn('TOTAL G2',tot2,g2All.length,'#CC1818','#FEF2F2',g2All,'📊 Total Grupo 2')
+        // Efectivo
+        +'<div style="font-size:9px;font-weight:700;color:#54504F;padding:5px 7px;background:#f5f4f0;border-radius:6px">💵 Efectivo</div>'
+        +_btn('G1·Efectivo',v1e,g1e.length,'#1A2B6B','#EBF3FB',g1e,'💵 Efectivo · Grupo 1')
+        +_btn('G2·Efectivo',v2e,g2e.length,'#CC1818','#FEF2F2',g2e,'💵 Efectivo · Grupo 2')
+        // Total general
+        +'<div style="grid-column:span 2;background:#F0FDF4;border-radius:8px;padding:9px 11px;border:1.5px solid #1D6F4233">'
+        +'<div style="font-size:9px;font-weight:700;color:#1D6F42;text-transform:uppercase;margin-bottom:4px">📊 TOTAL GENERAL</div>'
+        +'<div style="font-size:13px;font-weight:700;color:#1D6F42">'+F(tot1+tot2)+'</div>'
+        +'<div style="font-size:9px;color:#1D6F42;opacity:.6;margin-top:1px">'+FACT_REALES.length+' facturas reales · Sin IVA</div>'
+        +'</div>'
+        +'</div>';
     })()+
     '<div class="ind"><div class="ind-l" style="color:#0F6E56">IVA facturado 19%</div><div class="ind-v" style="color:#0F6E56;font-weight:700">+'+F(dIVA)+'</div><div class="ind-s">IVA generado</div></div>'+
     /* SG: sin retefuente — régimen simple */
