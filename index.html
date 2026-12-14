@@ -696,66 +696,6 @@ tbody tr:hover td{background:var(--cyan-light);}
 
 </div>
 
-<!-- SG: MÓDULO PAGOS PROGRAMADOS/REALIZADOS -->
-<div class="card" style="border:1.5px solid #CC1818;margin-bottom:12px;">
-<div>
-<div style="font-size:10px;font-weight:700;color:#CC1818;letter-spacing:.06em;margin-bottom:2px">💸 PAGOS REALIZADOS</div>
-<div style="font-size:15px;font-weight:700;color:#54504F">Programaci&oacute;n de Pagos &mdash; Egresos mes a mes</div>
-<div style="font-size:11px;color:#888;margin-top:2px">Todo lo pagado &middot; dividido por Efectivo y Banco</div>
-</div>
-<div id="sg-pagos-kpis" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"></div>
-<div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;align-items:flex-start">
-  <div id="sg-pagos-chart" style="flex:2;min-width:280px"></div>
-  <div id="sg-pagos-pie" style="flex:1;min-width:220px;max-width:320px"></div>
-</div>
-<div onclick="sgTogglePagosDetalle()" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:#f5f4f0;border-radius:8px;margin-top:14px">
-<span style="font-size:12px;font-weight:700;color:#CC1818">&#128203; Ver detalle de pagos por categor&iacute;a</span>
-<span id="sg-pagos-detalle-ico" style="font-size:11px;color:#888">&#9660;</span>
-</div>
-<div id="sg-pagos-detalle" style="display:none;margin-top:10px">
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-<select id="sg-pagos-fil-mes" onchange="sgRenderPagosDetalle()" style="font-size:12px;border-radius:7px;padding:5px 10px;border:1px solid #d0cec8"><option value="">Todos los meses</option></select>
-<input type="text" id="sg-pagos-fil-q" placeholder="Buscar concepto..." oninput="sgRenderPagosDetalle()" style="font-size:12px;border-radius:7px;padding:5px 10px;border:1px solid #d0cec8;flex:1;min-width:150px">
-</div>
-<div id="sg-pagos-detalle-body"></div>
-</div>
-</div>
-
-
-<!-- MÓDULO PRÉSTAMOS SR. CAMILO — recuadro independiente -->
-<div class="card" style="margin-top:12px;margin-bottom:10px;border:1.5px solid rgba(26,43,107,0.2);border-radius:12px;padding:16px 18px">
-  <div style="font-size:10px;font-weight:700;color:#1A2B6B;letter-spacing:.06em;margin-bottom:2px">🤝 PRÉSTAMOS SR. CAMILO</div>
-  <div style="font-size:15px;font-weight:700;color:#54504F;margin-bottom:2px">Control de Deuda · Sr. Camilo</div>
-  <div style="font-size:11px;color:#888;margin-bottom:12px">Deuda base $60.951.675 · Cuota pactada $5.079.306/mes</div>
-
-  <!-- KPIs siempre visibles -->
-  <div id="prest-inline-kpis" style="margin-bottom:12px"></div>
-
-  <!-- Botón para desplegar tabla -->
-  <button onclick="(function(){
-    var p=document.getElementById('prest-inline-panel');
-    var a=document.getElementById('prest-inline-arr');
-    if(p.style.display==='none'){
-      p.style.display='block';
-      a.textContent='▲';
-    }else{
-      p.style.display='none';
-      a.textContent='▼';
-    }
-  })()"
-    style="width:100%;background:#F0F6FF;border:1px solid #BFDBFE;border-radius:8px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-family:inherit;text-align:left;">
-    <span style="font-size:12px;font-weight:700;color:#1A2B6B;">📋 Ver movimientos detallados
-      <span id="prest-inline-saldo" style="font-size:11px;font-weight:400;color:#CC1818;margin-left:8px;"></span>
-    </span>
-    <span id="prest-inline-arr" style="font-size:13px;color:#1A2B6B;">▼</span>
-  </button>
-
-  <!-- Tabla desplegable -->
-  <div id="prest-inline-panel" style="display:none;padding:14px 0 0 0">
-    <div id="prest-inline-tabla"></div>
-  </div>
-</div>
-
 <div id="dash-gastos-bloque" style="margin-bottom:12px">
 
 <div class="card" style="border:1.5px solid #0C447C;margin-bottom:12px;">
@@ -1293,6 +1233,66 @@ tbody tr:hover td{background:var(--cyan-light);}
   </button>
   <div id="sg-er-detalle" style="display:none;padding:14px 0 0 0"></div>
 </div>
+<!-- SG: MÓDULO PAGOS PROGRAMADOS/REALIZADOS -->
+<div class="card" style="border:1.5px solid #CC1818;margin-bottom:12px;">
+<div>
+<div style="font-size:10px;font-weight:700;color:#CC1818;letter-spacing:.06em;margin-bottom:2px">💸 PAGOS REALIZADOS</div>
+<div style="font-size:15px;font-weight:700;color:#54504F">Programaci&oacute;n de Pagos &mdash; Egresos mes a mes</div>
+<div style="font-size:11px;color:#888;margin-top:2px">Todo lo pagado &middot; dividido por Efectivo y Banco</div>
+</div>
+<div id="sg-pagos-kpis" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"></div>
+<div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;align-items:flex-start">
+  <div id="sg-pagos-chart" style="flex:2;min-width:280px"></div>
+  <div id="sg-pagos-pie" style="flex:1;min-width:220px;max-width:320px"></div>
+</div>
+<div onclick="sgTogglePagosDetalle()" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:#f5f4f0;border-radius:8px;margin-top:14px">
+<span style="font-size:12px;font-weight:700;color:#CC1818">&#128203; Ver detalle de pagos por categor&iacute;a</span>
+<span id="sg-pagos-detalle-ico" style="font-size:11px;color:#888">&#9660;</span>
+</div>
+<div id="sg-pagos-detalle" style="display:none;margin-top:10px">
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+<select id="sg-pagos-fil-mes" onchange="sgRenderPagosDetalle()" style="font-size:12px;border-radius:7px;padding:5px 10px;border:1px solid #d0cec8"><option value="">Todos los meses</option></select>
+<input type="text" id="sg-pagos-fil-q" placeholder="Buscar concepto..." oninput="sgRenderPagosDetalle()" style="font-size:12px;border-radius:7px;padding:5px 10px;border:1px solid #d0cec8;flex:1;min-width:150px">
+</div>
+<div id="sg-pagos-detalle-body"></div>
+</div>
+</div>
+
+
+<!-- MÓDULO PRÉSTAMOS SR. CAMILO — recuadro independiente -->
+<div class="card" style="margin-top:12px;margin-bottom:10px;border:1.5px solid rgba(26,43,107,0.2);border-radius:12px;padding:16px 18px">
+  <div style="font-size:10px;font-weight:700;color:#1A2B6B;letter-spacing:.06em;margin-bottom:2px">🤝 PRÉSTAMOS SR. CAMILO</div>
+  <div style="font-size:15px;font-weight:700;color:#54504F;margin-bottom:2px">Control de Deuda · Sr. Camilo</div>
+  <div style="font-size:11px;color:#888;margin-bottom:12px">Deuda base $60.951.675 · Cuota pactada $5.079.306/mes</div>
+
+  <!-- KPIs siempre visibles -->
+  <div id="prest-inline-kpis" style="margin-bottom:12px"></div>
+
+  <!-- Botón para desplegar tabla -->
+  <button onclick="(function(){
+    var p=document.getElementById('prest-inline-panel');
+    var a=document.getElementById('prest-inline-arr');
+    if(p.style.display==='none'){
+      p.style.display='block';
+      a.textContent='▲';
+    }else{
+      p.style.display='none';
+      a.textContent='▼';
+    }
+  })()"
+    style="width:100%;background:#F0F6FF;border:1px solid #BFDBFE;border-radius:8px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-family:inherit;text-align:left;">
+    <span style="font-size:12px;font-weight:700;color:#1A2B6B;">📋 Ver movimientos detallados
+      <span id="prest-inline-saldo" style="font-size:11px;font-weight:400;color:#CC1818;margin-left:8px;"></span>
+    </span>
+    <span id="prest-inline-arr" style="font-size:13px;color:#1A2B6B;">▼</span>
+  </button>
+
+  <!-- Tabla desplegable -->
+  <div id="prest-inline-panel" style="display:none;padding:14px 0 0 0">
+    <div id="prest-inline-tabla"></div>
+  </div>
+</div>
+
 
 </div><!-- /h-datos -->
   </div><!-- /home-split-left -->
